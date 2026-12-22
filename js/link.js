@@ -60,7 +60,7 @@
   function localBroker() {
     var proto = root.location && root.location.protocol === 'https:' ? 'wss://' : 'ws://';
     var host = root.location ? root.location.host : 'localhost';
-    return { id: 'local', name: 'Prompter server on ' + host, ws: proto + host + '/mqtt', tcp: host.split(':')[0], port: 1883, local: true };
+    return { id: 'local', name: 'Prompter server on ' + host, ws: proto + host + '/mqtt', tcp: host.split(':')[0], port: (root.PROMPTER_CONFIG && root.PROMPTER_CONFIG.mqttPort) || 1883, local: true };
   }
   function defaultBroker() {
     var c = root.PROMPTER_CONFIG || {};
@@ -157,9 +157,33 @@
     return d.finish() ? Promise.resolve(strToBytes(d.output.getBytes())) : Promise.reject(new Error('bad tag'));
   }
 
+  function cfg() { return root.PROMPTER_CONFIG || {}; }
+
+  /* A random id for this phone or iPad, kept on the device. The iPad gives
+     control to the first phone that joins its session, by this id. */
+  function deviceId() {
+    var id = store('device');
+    if (!id || !/^[0-9a-f]{16}$/.test(id)) {
+      var b = new Uint8Array(8);
+      root.crypto.getRandomValues(b);
+      id = '';
+      for (var i = 0; i < b.length; i++) id += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+      store('device', id);
+    }
+    return id;
+  }
+
   function Room(code, opts) {
     this.code = cleanCode(code);
     this.opts = opts || {};
+    /* plain: also take and send plain-text commands and status, for
+       Companion. Only the Prompter server on a local network turns it on.
+       Online, every message is sealed with the room key, so someone who
+       watches the public relay can neither read nor send anything. */
+    this.plain = this.opts.plain !== undefined ? !!this.opts.plain : !!cfg().plain;
+    this.from = this.opts.from || deviceId();
+    this.seq = Date.now();
+    this.chain = Promise.resolve();
     this.broker = findBroker(this.opts.broker);
     this.role = this.opts.role || 'remote';
     this.handlers = {};
@@ -185,10 +209,10 @@
       self.key = d.key;
       self.id = d.id;
       self.base = 'upstage/prompter/v1/' + d.id + '/';
-      var will = null;
-      if (self.role === 'prompter') {
-        will = { topic: self.base + 'status', payload: JSON.stringify({ online: false }), retain: true };
-      }
+      if (self.role !== 'prompter') return null;
+      return self.plain ? JSON.stringify({ online: false }) : self.encrypt({ online: false, n: self.seq });
+    }).then(function (willText) {
+      var will = willText ? { topic: self.base + 'status', payload: willText, retain: true } : null;
       var c = new root.MqttLite(self.broker.ws, { will: will, keepalive: 20 });
       self.client = c;
       c.on('connect', function () {
@@ -214,13 +238,29 @@
 
   Room.prototype.stop = function () { if (this.client) this.client.end(); };
 
+  function sealed(text) { return /^\s*\{\s*"e"\s*:\s*1\b/.test(text); }
+
   Room.prototype._onMessage = function (topic, payload) {
     var self = this;
     var name = topic.slice(this.base.length);
     var text = dec.decode(payload);
     if (name === 'cmd') {
-      this._emit('cmd', parseCommand(text));
+      if (sealed(text)) {
+        this.decrypt(text).then(function (o) {
+          if (!o || typeof o.c !== 'string') return;
+          self._emit('cmd', { cmd: o.c.toLowerCase(), value: o.v === null ? undefined : o.v, from: String(o.f || ''), n: +o.n || 0 });
+        });
+      } else if (this.plain) {
+        var c = parseCommand(text);
+        c.plain = true;
+        this._emit('cmd', c);
+      }
     } else if (name === 'status') {
+      if (sealed(text)) {
+        this.decrypt(text).then(function (o) { if (o) self._emit('status', o); });
+        return;
+      }
+      if (!this.plain) return;
       var st = null;
       try { st = JSON.parse(text); } catch (e) { return; }
       this._emit('status', st);
@@ -249,7 +289,8 @@
   Room.prototype.sendScript = function (script) {
     var self = this;
     if (!this.client || !this.client.connected) return Promise.resolve(false);
-    return this.encrypt(script).then(function (box) { return self.client.publish(self.base + 'script', box, true); });
+    var s = { title: script.title, text: script.text, rev: script.rev, f: this.from };
+    return this.encrypt(s).then(function (box) { return self.client.publish(self.base + 'script', box, true); });
   };
 
   Room.prototype.clearScript = function () {
@@ -257,15 +298,30 @@
     return this.client.publish(this.base + 'script', '', true);
   };
 
+  /* Commands are sealed with the room key and carry this device's id and a
+     number that only goes up, so a copied message can't be played back. */
   Room.prototype.send = function (cmd, value) {
+    var self = this;
     if (!this.client || !this.client.connected) return false;
-    var msg = value === undefined ? cmd : cmd + ' ' + value;
-    return this.client.publish(this.base + 'cmd', msg, false);
+    var msg = { c: cmd, v: value === undefined ? null : value, f: this.from, n: ++this.seq };
+    this.chain = this.chain.then(function () {
+      return self.encrypt(msg).then(function (box) {
+        if (self.client && self.client.connected) self.client.publish(self.base + 'cmd', box, false);
+      });
+    }).catch(function () { /* keep going */ });
+    return true;
   };
 
   Room.prototype.sendStatus = function (st) {
+    var self = this;
     if (!this.client || !this.client.connected) return false;
-    return this.client.publish(this.base + 'status', JSON.stringify(st), true);
+    if (this.plain) return this.client.publish(this.base + 'status', JSON.stringify(st), true);
+    this.chain = this.chain.then(function () {
+      return self.encrypt(st).then(function (box) {
+        if (self.client && self.client.connected) self.client.publish(self.base + 'status', box, true);
+      });
+    }).catch(function () { /* keep going */ });
+    return true;
   };
 
   Room.prototype.topics = function () {
@@ -358,6 +414,8 @@
     wordCount: wordCount,
     store: store,
     readHash: readHash,
+    deviceId: deviceId,
+    config: cfg,
     hasCrypto: hasCrypto,
     _crypto: { derive: derive, encrypt: aesEncrypt, decrypt: aesDecrypt }
   };

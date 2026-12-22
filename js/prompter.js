@@ -10,10 +10,15 @@
   var LIMITS = { speed: [0.5, 15], font: [24, 180], spacing: [1, 2.2], margin: [0, 30], line: [10, 70], countdown: [0, 10] };
 
   var settings = Object.assign({}, DEFAULTS, L.store('settings') || {});
+  var CFG = L.config();
+  /* Online, every visit starts a new session with a new code, so an old
+     code someone saw can't reach this prompter. The Prompter server on a
+     local network keeps the code, so Companion buttons keep working. */
+  var SESSION = !!CFG.session;
   var hash = L.readHash();
-  var code = L.validCode(hash.room) ? L.cleanCode(hash.room) : (L.validCode(L.store('room')) ? L.store('room') : L.newCode());
+  var code = L.validCode(hash.room) ? L.cleanCode(hash.room) : (!SESSION && L.validCode(L.store('room')) ? L.store('room') : L.newCode());
   var broker = hash.b || L.store('broker') || L.defaultBroker();
-  L.store('room', code);
+  if (!SESSION) L.store('room', code);
   L.store('broker', broker);
   if (hash.room || hash.b) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
@@ -24,6 +29,57 @@
   var y = 0, maxY = 0, padTop = 0, playing = false, last = 0, anim = null, countTimer = null;
   var headEls = [];
   var room = null;
+  /* The first phone to join controls this session. Others can see the
+     prompter is busy but can't drive it, until someone at the iPad taps
+     Let another phone take over, or starts a new session. */
+  var owner = null, seen = {};
+  function loadOwner() {
+    owner = SESSION ? null : (L.store('owner:' + code) || null);
+    seen = SESSION ? {} : (L.store('seen:' + code) || {});
+  }
+  function saveOwner() {
+    if (SESSION) return;
+    L.store('owner:' + code, owner);
+    L.store('seen:' + code, seen);
+  }
+  var seenTimer = null;
+  function saveSeenSoon() { if (!SESSION && !seenTimer) seenTimer = setTimeout(function () { seenTimer = null; L.store('seen:' + code, seen); }, 2000); }
+  function trusted(from, plain) {
+    if (plain) return true; // plain words only reach here from the local Prompter server
+    if (from === 'server') return !!CFG.server;
+    if (!from || !/^[0-9a-f]{16}$/.test(from)) return false;
+    if (!owner) {
+      owner = from;
+      saveOwner();
+      drawOwner();
+      toast('Phone connected');
+      statusNow();
+      return true;
+    }
+    return from === owner;
+  }
+  function onCmd(c) {
+    if (!c || !c.cmd) return;
+    if (!c.plain) {
+      if (c.n <= (seen[c.from] || 0)) return; // a copy of an old message
+      if (!trusted(c.from, false)) { if (c.cmd === 'hello' || c.cmd === 'status') statusNow(); return; }
+      seen[c.from] = c.n;
+      saveSeenSoon();
+    }
+    if (c.cmd === 'hello') { statusNow(); return; }
+    run(c);
+  }
+  function releaseOwner() {
+    owner = null;
+    saveOwner();
+    drawOwner();
+    toast('The next phone to tap Take control gets it');
+    statusNow();
+  }
+  function drawOwner() {
+    $('ownerLine').textContent = owner ? 'A phone has control of this prompter.' : 'No phone has control. The next phone to join, or to tap Take control, gets it.';
+    $('release').hidden = !owner;
+  }
 
   function clamp(v, k) { var l = LIMITS[k]; return Math.min(l[1], Math.max(l[0], v)); }
   function num(v, d) { var n = parseFloat(v); return isNaN(n) ? d : n; }
@@ -214,7 +270,7 @@
       align: settings.align, band: settings.band, countdown: settings.countdown,
       pos: maxY > 0 ? Math.round(y / maxY * 1000) / 10 : 0,
       section: currentSection() + 1, sections: headEls.length,
-      rev: script ? script.rev : 0, pairing: !$('pair').hidden
+      rev: script ? script.rev : 0, pairing: !$('pair').hidden, owner: owner || ''
     };
   }
   function statusNow() {
@@ -265,10 +321,12 @@
     room = new L.Room(code, { role: 'prompter', broker: broker });
     room.on('state', setConn);
     room.on('connect', statusNow);
-    room.on('cmd', run);
+    room.on('cmd', onCmd);
     room.on('script', function (s) {
       if (!s) return;
       if (script && s.rev === script.rev && s.text === script.text) return;
+      if (s.f ? !trusted(String(s.f), false) : !room.plain) return;
+      if (script && (+s.rev || 0) < (+script.rev || 0)) return; // an older copy
       var fresh = !script || s.rev !== script.rev;
       script = { title: s.title || '', text: String(s.text || ''), rev: s.rev || Date.now() };
       L.store('script', script);
@@ -310,10 +368,13 @@
   $('newCode').addEventListener('click', function () {
     if (room) room.sendStatus({ online: false, moved: true });
     code = L.newCode();
-    L.store('room', code);
+    if (!SESSION) L.store('room', code);
+    loadOwner();
+    drawOwner();
     drawPair();
     startRoom();
   });
+  $('release').addEventListener('click', function () { releaseOwner(); wake(); });
 
   var fsEl = document.documentElement;
   var canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) && !window.navigator.standalone;
@@ -391,9 +452,12 @@
 
   /* ---------- start ---------- */
   $('hSpeed').textContent = settings.speed;
+  if (SESSION) $('newCode').textContent = 'New session';
+  loadOwner();
+  drawOwner();
   drawPair();
   render();
-  showPair(!script);
+  showPair(SESSION || !script);
   startRoom();
   requestAnimationFrame(tick);
   setInterval(statusNow, 10000);

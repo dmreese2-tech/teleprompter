@@ -5,17 +5,30 @@
   var $ = function (id) { return document.getElementById(id); };
   var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
+  var CFG = L.config();
+  var SESSION = !!CFG.session;
+  /* Online sessions are short-lived, so this phone keeps the code only for
+     this browser tab. With the local server it keeps it for next time. */
+  function keepRoom(c) {
+    if (SESSION) { try { sessionStorage.setItem('upstage-prompter:room', c || ''); } catch (e) { /* ignore */ } }
+    else L.store('remoteRoom', c);
+  }
+  function keptRoom() {
+    if (!SESSION) return L.store('remoteRoom');
+    try { return sessionStorage.getItem('upstage-prompter:room'); } catch (e) { return null; }
+  }
   var hash = L.readHash();
-  var code = L.validCode(hash.room) ? L.cleanCode(hash.room) : L.store('remoteRoom');
+  var code = L.validCode(hash.room) ? L.cleanCode(hash.room) : keptRoom();
   var broker = hash.b || L.store('remoteBroker') || L.defaultBroker();
   if (!L.validCode(code)) code = null;
-  if (code) L.store('remoteRoom', code);
+  if (code) keepRoom(code);
+  var me = L.deviceId();
   L.store('remoteBroker', broker);
   if (hash.room || hash.b) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
   }
 
-  var room = null, st = null, lastSeen = 0, onScript = null, dirty = false;
+  var room = null, st = null, lastSeen = 0, onScript = null, dirty = false, lastHello = 0;
   var dragging = {};
 
   /* ---------- tabs ---------- */
@@ -35,7 +48,9 @@
   }
 
   /* ---------- sending ---------- */
+  function locked() { return !!(st && st.online && st.owner && st.owner !== me); }
   function send(cmd, value) {
+    if (locked()) { toast('Another phone has control of this prompter'); return false; }
     if (!room || !room.send(cmd, value)) { toast(code ? 'Not connected yet' : 'Join a room first'); return false; }
     if (navigator.vibrate) navigator.vibrate(10);
     return true;
@@ -43,6 +58,7 @@
   all('[data-cmd]').forEach(function (b) {
     b.addEventListener('click', function () { send(b.getAttribute('data-cmd')); });
   });
+  $('takeCtl').addEventListener('click', function () { if (room) { lastHello = Date.now(); room.send('hello'); } });
   $('play').addEventListener('click', function () { send(st && st.playing ? 'pause' : 'play'); });
 
   function slider(id, cmd, fmt) {
@@ -81,8 +97,13 @@
   function showStatus() {
     var online = st && st.online && Date.now() - lastSeen < 25000;
     if (!room || room.state !== 'online') return;
-    $('dot').className = 'dot ' + (online ? 'online' : 'connecting');
-    $('conn').textContent = online ? 'iPad online' : 'iPad offline';
+    $('dot').className = 'dot ' + (online ? (locked() ? 'error' : 'online') : 'connecting');
+    $('conn').textContent = online ? (locked() ? 'Another phone has control' : 'iPad online') : 'iPad offline';
+    var free = online && st && !st.owner;
+    $('lockNote').hidden = !(online && (locked() || free));
+    $('lockTitle').textContent = free ? 'No phone has control' : 'Another phone has control';
+    $('lockText').textContent = free ? 'Someone at the iPad let control go. Tap Take control to drive the prompter from this phone.' : 'This prompter takes commands from the first phone that joined. To move control to this phone, tap Pair on the iPad, then Let another phone take over, then tap Take control here.';
+    $('takeCtl').hidden = !free;
     if (!st || !st.online) return;
     $('play').textContent = st.playing ? 'Pause' : 'Play';
     setVal('speed', st.speed);
@@ -162,6 +183,7 @@
     var text = $('text').value;
     if (!text.trim()) { toast('The script is empty'); return; }
     if (!room || room.state !== 'online') { toast(code ? 'Not connected yet' : 'Join a room first'); return; }
+    if (locked()) { toast('Another phone has control of this prompter'); return; }
     var s = { title: $('title').value.trim(), text: text, rev: Date.now() };
     $('send').disabled = true;
     room.sendScript(s).then(function (ok) {
@@ -233,6 +255,10 @@
 
   function showCompanion() {
     var b = L.findBroker(broker);
+    var plain = !!CFG.plain;
+    $('companionOnline').hidden = plain;
+    $('companionLocal').hidden = !plain;
+    if (!plain) return;
     $('cHost').textContent = b.tcp;
     $('cPort').textContent = b.custom ? '(your relay\u2019s MQTT port)' : String(b.port);
     $('httpWrap').hidden = !b.local;
@@ -272,7 +298,7 @@
   $('join').addEventListener('click', function () {
     var c = L.cleanCode($('codeIn').value);
     if (!L.validCode(c)) { toast('Codes have 8 letters and numbers'); return; }
-    code = c; L.store('remoteRoom', code);
+    code = c; keepRoom(code);
     st = null; onScript = null; drawSections(); updateNow();
     connect();
     tab('run');
@@ -299,7 +325,7 @@
     }
     room = new L.Room(code, { role: 'remote', broker: broker });
     room.on('state', setConn);
-    room.on('connect', function () { showCompanion(); room.send('status'); });
+    room.on('connect', function () { showCompanion(); lastHello = Date.now(); room.send('hello'); });
     room.on('status', function (s) {
       if (s && s.moved) { st = null; toast('The iPad moved to a new code. Scan it again.'); }
       else { st = s; lastSeen = Date.now(); }

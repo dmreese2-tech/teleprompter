@@ -1,0 +1,2 @@
+ea3e68aa08e97513debc122e13d2062cf70dd26cb701dedb565874d576ffdd12  Upstage-Prompter-Setup-1.1.0.exe
+1a8d7544d8e2f8d6fe06e6c963c25a65f83726f18f6ebff918b1d920826efa8d  Upstage-Prompter-Server-1.1.0.zip

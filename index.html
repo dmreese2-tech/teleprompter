@@ -48,9 +48,14 @@
     <li>For a clean full-screen view, add the prompter to the iPad Home Screen and set Auto-Lock to Never while you prompt.</li>
   </ol>
   <h3>How it connects</h3>
-  <p class="lead" style="font-size:16px;line-height:24px"><strong>With no internet:</strong> run the Prompter server on a booth computer on the same Wi-Fi as the iPad and phone. Open the address it prints on the iPad, and the two devices talk only through that computer. Companion can send commands to it by MQTT or plain HTTP.</p>
-  <p class="lead" style="font-size:16px;line-height:24px"><strong>With internet:</strong> open this page as is. The two devices meet on a free public MQTT relay over a secure WebSocket, so they don't have to be on the same Wi-Fi.</p>
-  <p class="lead" style="font-size:16px;line-height:24px">Either way, the script is encrypted with the room code before it leaves the phone. Play, pause and speed commands travel as plain words so Companion can send them too.</p>
+  <p class="lead" style="font-size:16px;line-height:24px"><strong>With internet:</strong> open this page as is. Each visit to the prompter starts a new session with a new code, and only the first phone that joins can drive it, so nobody else can take over your prompter. Everything is encrypted with the room code.</p>
+  <p class="lead" style="font-size:16px;line-height:24px"><strong>With no internet:</strong> install the Prompter server on a booth computer on the same Wi-Fi as the iPad and phone. It runs from the taskbar tray, and Companion or a Stream Deck can send it commands by HTTP or MQTT.</p>
+  <h3>Prompter server downloads</h3>
+  <ol>
+    <li><a href="downloads/Upstage-Prompter-Setup-1.1.0.exe" style="color:var(--accent)">Windows installer</a>: tray icon, desktop Start and Stop shortcuts, and start when you sign in. It isn't signed yet, so if Windows SmartScreen warns, choose More info, then Run anyway.</li>
+    <li><a href="downloads/Upstage-Prompter-Server-1.1.0.zip" style="color:var(--accent)">Mac, Raspberry Pi and Linux ZIP</a>: needs Node.js 16 or newer.</li>
+    <li><a href="downloads/SHA256SUMS.txt" style="color:var(--accent)">Checksums</a></li>
+  </ol>
 </main>
 <footer><div class="wrap">Upstage Systems · Douglas Reese</div></footer>
 </body>

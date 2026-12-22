@@ -490,8 +490,8 @@ var init_v6ToV1 = __esm({
 // node_modules/uuid/dist/esm-node/v7.js
 function v7(options, buf, offset) {
   options = options || {};
-  let i = buf && offset || 0, b = buf || new Uint8Array(16), rnds = options.random || (options.rng || rng)(), msecs = options.msecs !== void 0 ? options.msecs : Date.now(), seq = options.seq !== void 0 ? options.seq : null, seqHigh = _seqHigh, seqLow = _seqLow;
-  return msecs > _msecs && options.msecs === void 0 && (_msecs = msecs, seq !== null && (seqHigh = null, seqLow = null)), seq !== null && (seq > 2147483647 && (seq = 2147483647), seqHigh = seq >>> 19 & 4095, seqLow = seq & 524287), (seqHigh === null || seqLow === null) && (seqHigh = rnds[6] & 127, seqHigh = seqHigh << 8 | rnds[7], seqLow = rnds[8] & 63, seqLow = seqLow << 8 | rnds[9], seqLow = seqLow << 5 | rnds[10] >>> 3), msecs + 1e4 > _msecs && seq === null ? ++seqLow > 524287 && (seqLow = 0, ++seqHigh > 4095 && (seqHigh = 0, _msecs++)) : _msecs = msecs, _seqHigh = seqHigh, _seqLow = seqLow, b[i++] = _msecs / 1099511627776 & 255, b[i++] = _msecs / 4294967296 & 255, b[i++] = _msecs / 16777216 & 255, b[i++] = _msecs / 65536 & 255, b[i++] = _msecs / 256 & 255, b[i++] = _msecs & 255, b[i++] = seqHigh >>> 4 & 15 | 112, b[i++] = seqHigh & 255, b[i++] = seqLow >>> 13 & 63 | 128, b[i++] = seqLow >>> 5 & 255, b[i++] = seqLow << 3 & 255 | rnds[10] & 7, b[i++] = rnds[11], b[i++] = rnds[12], b[i++] = rnds[13], b[i++] = rnds[14], b[i++] = rnds[15], buf || unsafeStringify(b);
+  let i = buf && offset || 0, b = buf || new Uint8Array(16), rnds = options.random || (options.rng || rng)(), msecs = options.msecs !== void 0 ? options.msecs : Date.now(), seq2 = options.seq !== void 0 ? options.seq : null, seqHigh = _seqHigh, seqLow = _seqLow;
+  return msecs > _msecs && options.msecs === void 0 && (_msecs = msecs, seq2 !== null && (seqHigh = null, seqLow = null)), seq2 !== null && (seq2 > 2147483647 && (seq2 = 2147483647), seqHigh = seq2 >>> 19 & 4095, seqLow = seq2 & 524287), (seqHigh === null || seqLow === null) && (seqHigh = rnds[6] & 127, seqHigh = seqHigh << 8 | rnds[7], seqLow = rnds[8] & 63, seqLow = seqLow << 8 | rnds[9], seqLow = seqLow << 5 | rnds[10] >>> 3), msecs + 1e4 > _msecs && seq2 === null ? ++seqLow > 524287 && (seqLow = 0, ++seqHigh > 4095 && (seqHigh = 0, _msecs++)) : _msecs = msecs, _seqHigh = seqHigh, _seqLow = seqLow, b[i++] = _msecs / 1099511627776 & 255, b[i++] = _msecs / 4294967296 & 255, b[i++] = _msecs / 16777216 & 255, b[i++] = _msecs / 65536 & 255, b[i++] = _msecs / 256 & 255, b[i++] = _msecs & 255, b[i++] = seqHigh >>> 4 & 15 | 112, b[i++] = seqHigh & 255, b[i++] = seqLow >>> 13 & 63 | 128, b[i++] = seqLow >>> 5 & 255, b[i++] = seqLow << 3 & 255 | rnds[10] & 7, b[i++] = rnds[11], b[i++] = rnds[12], b[i++] = rnds[13], b[i++] = rnds[14], b[i++] = rnds[15], buf || unsafeStringify(b);
 }
 var _seqLow, _seqHigh, _msecs, v7_default, init_v7 = __esm({
   "node_modules/uuid/dist/esm-node/v7.js"() {
@@ -1614,8 +1614,8 @@ var require_primordials = __commonJS({
       ArrayPrototypePush(self, el) {
         return self.push(el);
       },
-      ArrayPrototypeSlice(self, start, end) {
-        return self.slice(start, end);
+      ArrayPrototypeSlice(self, start2, end) {
+        return self.slice(start2, end);
       },
       Error,
       FunctionPrototypeCall(fn, thisArgs, ...args) {
@@ -1665,8 +1665,8 @@ var require_primordials = __commonJS({
       },
       SafeSet: Set,
       String,
-      StringPrototypeSlice(self, start, end) {
-        return self.slice(start, end);
+      StringPrototypeSlice(self, start2, end) {
+        return self.slice(start2, end);
       },
       StringPrototypeToLowerCase(self) {
         return self.toLowerCase();
@@ -1749,8 +1749,8 @@ var require_errors = __commonJS({
         throw new codes.ERR_INTERNAL_ASSERTION(message);
     }
     function addNumericalSeparator(val) {
-      let res = "", i = val.length, start = val[0] === "-" ? 1 : 0;
-      for (; i >= start + 4; i -= 3)
+      let res = "", i = val.length, start2 = val[0] === "-" ? 1 : 0;
+      for (; i >= start2 + 4; i -= 3)
         res = `_${val.slice(i - 3, i)}${res}`;
       return `${val.slice(0, i)}${res}`;
     }
@@ -5971,13 +5971,13 @@ var require_BufferList = __commonJS({
       let offset = this._offset(index);
       return this._bufs[offset[0]][offset[1]];
     };
-    BufferList.prototype.slice = function(start, end) {
-      return typeof start == "number" && start < 0 && (start += this.length), typeof end == "number" && end < 0 && (end += this.length), this.copy(null, 0, start, end);
+    BufferList.prototype.slice = function(start2, end) {
+      return typeof start2 == "number" && start2 < 0 && (start2 += this.length), typeof end == "number" && end < 0 && (end += this.length), this.copy(null, 0, start2, end);
     };
     BufferList.prototype.copy = function(dst, dstStart, srcStart, srcEnd) {
       if ((typeof srcStart != "number" || srcStart < 0) && (srcStart = 0), (typeof srcEnd != "number" || srcEnd > this.length) && (srcEnd = this.length), srcStart >= this.length || srcEnd <= 0)
         return dst || Buffer2.alloc(0);
-      let copy2 = !!dst, off = this._offset(srcStart), len = srcEnd - srcStart, bytes = len, bufoff = copy2 && dstStart || 0, start = off[1];
+      let copy2 = !!dst, off = this._offset(srcStart), len = srcEnd - srcStart, bytes = len, bufoff = copy2 && dstStart || 0, start2 = off[1];
       if (srcStart === 0 && srcEnd === this.length) {
         if (!copy2)
           return this._bufs.length === 1 ? this._bufs[0] : Buffer2.concat(this._bufs, this.length);
@@ -5985,29 +5985,29 @@ var require_BufferList = __commonJS({
           this._bufs[i].copy(dst, bufoff), bufoff += this._bufs[i].length;
         return dst;
       }
-      if (bytes <= this._bufs[off[0]].length - start)
-        return copy2 ? this._bufs[off[0]].copy(dst, dstStart, start, start + bytes) : this._bufs[off[0]].slice(start, start + bytes);
+      if (bytes <= this._bufs[off[0]].length - start2)
+        return copy2 ? this._bufs[off[0]].copy(dst, dstStart, start2, start2 + bytes) : this._bufs[off[0]].slice(start2, start2 + bytes);
       copy2 || (dst = Buffer2.allocUnsafe(len));
       for (let i = off[0]; i < this._bufs.length; i++) {
-        let l = this._bufs[i].length - start;
+        let l = this._bufs[i].length - start2;
         if (bytes > l)
-          this._bufs[i].copy(dst, bufoff, start), bufoff += l;
+          this._bufs[i].copy(dst, bufoff, start2), bufoff += l;
         else {
-          this._bufs[i].copy(dst, bufoff, start, start + bytes), bufoff += l;
+          this._bufs[i].copy(dst, bufoff, start2, start2 + bytes), bufoff += l;
           break;
         }
-        bytes -= l, start && (start = 0);
+        bytes -= l, start2 && (start2 = 0);
       }
       return dst.length > bufoff ? dst.slice(0, bufoff) : dst;
     };
-    BufferList.prototype.shallowSlice = function(start, end) {
-      if (start = start || 0, end = typeof end != "number" ? this.length : end, start < 0 && (start += this.length), end < 0 && (end += this.length), start === end)
+    BufferList.prototype.shallowSlice = function(start2, end) {
+      if (start2 = start2 || 0, end = typeof end != "number" ? this.length : end, start2 < 0 && (start2 += this.length), end < 0 && (end += this.length), start2 === end)
         return this._new();
-      let startOffset = this._offset(start), endOffset = this._offset(end), buffers = this._bufs.slice(startOffset[0], endOffset[0] + 1);
+      let startOffset = this._offset(start2), endOffset = this._offset(end), buffers = this._bufs.slice(startOffset[0], endOffset[0] + 1);
       return endOffset[1] === 0 ? buffers.pop() : buffers[buffers.length - 1] = buffers[buffers.length - 1].slice(0, endOffset[1]), startOffset[1] !== 0 && (buffers[0] = buffers[0].slice(startOffset[1])), this._new(buffers);
     };
-    BufferList.prototype.toString = function(encoding, start, end) {
-      return this.slice(start, end).toString(encoding);
+    BufferList.prototype.toString = function(encoding, start2, end) {
+      return this.slice(start2, end).toString(encoding);
     };
     BufferList.prototype.consume = function(bytes) {
       if (bytes = Math.trunc(bytes), Number.isNaN(bytes) || bytes <= 0) return this;
@@ -8759,8 +8759,8 @@ var require_base64_js = __commonJS({
     function tripletToBase64(num) {
       return lookup[num >> 18 & 63] + lookup[num >> 12 & 63] + lookup[num >> 6 & 63] + lookup[num & 63];
     }
-    function encodeChunk(uint8, start, end) {
-      for (var tmp, output = [], i2 = start; i2 < end; i2 += 3)
+    function encodeChunk(uint8, start2, end) {
+      for (var tmp, output = [], i2 = start2; i2 < end; i2 += 3)
         tmp = (uint8[i2] << 16 & 16711680) + (uint8[i2 + 1] << 8 & 65280) + (uint8[i2 + 2] & 255), output.push(tripletToBase64(tmp));
       return output.join("");
     }
@@ -9063,29 +9063,29 @@ var require_buffer = __commonJS({
         }
     }
     Buffer2.byteLength = byteLength;
-    function slowToString(encoding, start, end) {
+    function slowToString(encoding, start2, end) {
       var loweredCase = !1;
-      if ((start === void 0 || start < 0) && (start = 0), start > this.length || ((end === void 0 || end > this.length) && (end = this.length), end <= 0) || (end >>>= 0, start >>>= 0, end <= start))
+      if ((start2 === void 0 || start2 < 0) && (start2 = 0), start2 > this.length || ((end === void 0 || end > this.length) && (end = this.length), end <= 0) || (end >>>= 0, start2 >>>= 0, end <= start2))
         return "";
       for (encoding || (encoding = "utf8"); ; )
         switch (encoding) {
           case "hex":
-            return hexSlice(this, start, end);
+            return hexSlice(this, start2, end);
           case "utf8":
           case "utf-8":
-            return utf8Slice(this, start, end);
+            return utf8Slice(this, start2, end);
           case "ascii":
-            return asciiSlice(this, start, end);
+            return asciiSlice(this, start2, end);
           case "latin1":
           case "binary":
-            return latin1Slice(this, start, end);
+            return latin1Slice(this, start2, end);
           case "base64":
-            return base64Slice(this, start, end);
+            return base64Slice(this, start2, end);
           case "ucs2":
           case "ucs-2":
           case "utf16le":
           case "utf-16le":
-            return utf16leSlice(this, start, end);
+            return utf16leSlice(this, start2, end);
           default:
             if (loweredCase) throw new TypeError("Unknown encoding: " + encoding);
             encoding = (encoding + "").toLowerCase(), loweredCase = !0;
@@ -9134,21 +9134,21 @@ var require_buffer = __commonJS({
       return str = this.toString("hex", 0, max).replace(/(.{2})/g, "$1 ").trim(), this.length > max && (str += " ... "), "<Buffer " + str + ">";
     };
     customInspectSymbol && (Buffer2.prototype[customInspectSymbol] = Buffer2.prototype.inspect);
-    Buffer2.prototype.compare = function(target, start, end, thisStart, thisEnd) {
+    Buffer2.prototype.compare = function(target, start2, end, thisStart, thisEnd) {
       if (isInstance(target, Uint8Array) && (target = Buffer2.from(target, target.offset, target.byteLength)), !Buffer2.isBuffer(target))
         throw new TypeError(
           'The "target" argument must be one of type Buffer or Uint8Array. Received type ' + typeof target
         );
-      if (start === void 0 && (start = 0), end === void 0 && (end = target ? target.length : 0), thisStart === void 0 && (thisStart = 0), thisEnd === void 0 && (thisEnd = this.length), start < 0 || end > target.length || thisStart < 0 || thisEnd > this.length)
+      if (start2 === void 0 && (start2 = 0), end === void 0 && (end = target ? target.length : 0), thisStart === void 0 && (thisStart = 0), thisEnd === void 0 && (thisEnd = this.length), start2 < 0 || end > target.length || thisStart < 0 || thisEnd > this.length)
         throw new RangeError("out of range index");
-      if (thisStart >= thisEnd && start >= end)
+      if (thisStart >= thisEnd && start2 >= end)
         return 0;
       if (thisStart >= thisEnd)
         return -1;
-      if (start >= end)
+      if (start2 >= end)
         return 1;
-      if (start >>>= 0, end >>>= 0, thisStart >>>= 0, thisEnd >>>= 0, this === target) return 0;
-      for (var x = thisEnd - thisStart, y = end - start, len = Math.min(x, y), thisCopy = this.slice(thisStart, thisEnd), targetCopy = target.slice(start, end), i = 0; i < len; ++i)
+      if (start2 >>>= 0, end >>>= 0, thisStart >>>= 0, thisEnd >>>= 0, this === target) return 0;
+      for (var x = thisEnd - thisStart, y = end - start2, len = Math.min(x, y), thisCopy = this.slice(thisStart, thisEnd), targetCopy = target.slice(start2, end), i = 0; i < len; ++i)
         if (thisCopy[i] !== targetCopy[i]) {
           x = thisCopy[i], y = targetCopy[i];
           break;
@@ -9276,12 +9276,12 @@ var require_buffer = __commonJS({
         data: Array.prototype.slice.call(this._arr || this, 0)
       };
     };
-    function base64Slice(buf, start, end) {
-      return start === 0 && end === buf.length ? base64.fromByteArray(buf) : base64.fromByteArray(buf.slice(start, end));
+    function base64Slice(buf, start2, end) {
+      return start2 === 0 && end === buf.length ? base64.fromByteArray(buf) : base64.fromByteArray(buf.slice(start2, end));
     }
-    function utf8Slice(buf, start, end) {
+    function utf8Slice(buf, start2, end) {
       end = Math.min(buf.length, end);
-      for (var res = [], i = start; i < end; ) {
+      for (var res = [], i = start2; i < end; ) {
         var firstByte = buf[i], codePoint = null, bytesPerSequence = firstByte > 239 ? 4 : firstByte > 223 ? 3 : firstByte > 191 ? 2 : 1;
         if (i + bytesPerSequence <= end) {
           var secondByte, thirdByte, fourthByte, tempCodePoint;
@@ -9315,36 +9315,36 @@ var require_buffer = __commonJS({
         );
       return res;
     }
-    function asciiSlice(buf, start, end) {
+    function asciiSlice(buf, start2, end) {
       var ret = "";
       end = Math.min(buf.length, end);
-      for (var i = start; i < end; ++i)
+      for (var i = start2; i < end; ++i)
         ret += String.fromCharCode(buf[i] & 127);
       return ret;
     }
-    function latin1Slice(buf, start, end) {
+    function latin1Slice(buf, start2, end) {
       var ret = "";
       end = Math.min(buf.length, end);
-      for (var i = start; i < end; ++i)
+      for (var i = start2; i < end; ++i)
         ret += String.fromCharCode(buf[i]);
       return ret;
     }
-    function hexSlice(buf, start, end) {
+    function hexSlice(buf, start2, end) {
       var len = buf.length;
-      (!start || start < 0) && (start = 0), (!end || end < 0 || end > len) && (end = len);
-      for (var out = "", i = start; i < end; ++i)
+      (!start2 || start2 < 0) && (start2 = 0), (!end || end < 0 || end > len) && (end = len);
+      for (var out = "", i = start2; i < end; ++i)
         out += hexSliceLookupTable[buf[i]];
       return out;
     }
-    function utf16leSlice(buf, start, end) {
-      for (var bytes = buf.slice(start, end), res = "", i = 0; i < bytes.length - 1; i += 2)
+    function utf16leSlice(buf, start2, end) {
+      for (var bytes = buf.slice(start2, end), res = "", i = 0; i < bytes.length - 1; i += 2)
         res += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
       return res;
     }
-    Buffer2.prototype.slice = function(start, end) {
+    Buffer2.prototype.slice = function(start2, end) {
       var len = this.length;
-      start = ~~start, end = end === void 0 ? len : ~~end, start < 0 ? (start += len, start < 0 && (start = 0)) : start > len && (start = len), end < 0 ? (end += len, end < 0 && (end = 0)) : end > len && (end = len), end < start && (end = start);
-      var newBuf = this.subarray(start, end);
+      start2 = ~~start2, end = end === void 0 ? len : ~~end, start2 < 0 ? (start2 += len, start2 < 0 && (start2 = 0)) : start2 > len && (start2 = len), end < 0 ? (end += len, end < 0 && (end = 0)) : end > len && (end = len), end < start2 && (end = start2);
+      var newBuf = this.subarray(start2, end);
       return Object.setPrototypeOf(newBuf, Buffer2.prototype), newBuf;
     };
     function checkOffset(offset, ext, length) {
@@ -9518,24 +9518,24 @@ var require_buffer = __commonJS({
     Buffer2.prototype.writeDoubleBE = function(value, offset, noAssert) {
       return writeDouble(this, value, offset, !1, noAssert);
     };
-    Buffer2.prototype.copy = function(target, targetStart, start, end) {
+    Buffer2.prototype.copy = function(target, targetStart, start2, end) {
       if (!Buffer2.isBuffer(target)) throw new TypeError("argument should be a Buffer");
-      if (start || (start = 0), !end && end !== 0 && (end = this.length), targetStart >= target.length && (targetStart = target.length), targetStart || (targetStart = 0), end > 0 && end < start && (end = start), end === start || target.length === 0 || this.length === 0) return 0;
+      if (start2 || (start2 = 0), !end && end !== 0 && (end = this.length), targetStart >= target.length && (targetStart = target.length), targetStart || (targetStart = 0), end > 0 && end < start2 && (end = start2), end === start2 || target.length === 0 || this.length === 0) return 0;
       if (targetStart < 0)
         throw new RangeError("targetStart out of bounds");
-      if (start < 0 || start >= this.length) throw new RangeError("Index out of range");
+      if (start2 < 0 || start2 >= this.length) throw new RangeError("Index out of range");
       if (end < 0) throw new RangeError("sourceEnd out of bounds");
-      end > this.length && (end = this.length), target.length - targetStart < end - start && (end = target.length - targetStart + start);
-      var len = end - start;
-      return this === target && typeof Uint8Array.prototype.copyWithin == "function" ? this.copyWithin(targetStart, start, end) : Uint8Array.prototype.set.call(
+      end > this.length && (end = this.length), target.length - targetStart < end - start2 && (end = target.length - targetStart + start2);
+      var len = end - start2;
+      return this === target && typeof Uint8Array.prototype.copyWithin == "function" ? this.copyWithin(targetStart, start2, end) : Uint8Array.prototype.set.call(
         target,
-        this.subarray(start, end),
+        this.subarray(start2, end),
         targetStart
       ), len;
     };
-    Buffer2.prototype.fill = function(val, start, end, encoding) {
+    Buffer2.prototype.fill = function(val, start2, end, encoding) {
       if (typeof val == "string") {
-        if (typeof start == "string" ? (encoding = start, start = 0, end = this.length) : typeof end == "string" && (encoding = end, end = this.length), encoding !== void 0 && typeof encoding != "string")
+        if (typeof start2 == "string" ? (encoding = start2, start2 = 0, end = this.length) : typeof end == "string" && (encoding = end, end = this.length), encoding !== void 0 && typeof encoding != "string")
           throw new TypeError("encoding must be a string");
         if (typeof encoding == "string" && !Buffer2.isEncoding(encoding))
           throw new TypeError("Unknown encoding: " + encoding);
@@ -9544,21 +9544,21 @@ var require_buffer = __commonJS({
           (encoding === "utf8" && code < 128 || encoding === "latin1") && (val = code);
         }
       } else typeof val == "number" ? val = val & 255 : typeof val == "boolean" && (val = Number(val));
-      if (start < 0 || this.length < start || this.length < end)
+      if (start2 < 0 || this.length < start2 || this.length < end)
         throw new RangeError("Out of range index");
-      if (end <= start)
+      if (end <= start2)
         return this;
-      start = start >>> 0, end = end === void 0 ? this.length : end >>> 0, val || (val = 0);
+      start2 = start2 >>> 0, end = end === void 0 ? this.length : end >>> 0, val || (val = 0);
       var i;
       if (typeof val == "number")
-        for (i = start; i < end; ++i)
+        for (i = start2; i < end; ++i)
           this[i] = val;
       else {
         var bytes = Buffer2.isBuffer(val) ? val : Buffer2.from(val, encoding), len = bytes.length;
         if (len === 0)
           throw new TypeError('The value "' + val + '" is invalid for argument "value"');
-        for (i = 0; i < end - start; ++i)
-          this[i + start] = bytes[i % len];
+        for (i = 0; i < end - start2; ++i)
+          this[i + start2] = bytes[i % len];
       }
       return this;
     };
@@ -12109,42 +12109,42 @@ var require_extension = __commonJS({
       dest[name] === void 0 ? dest[name] = [elem] : dest[name].push(elem);
     }
     function parse3(header) {
-      let offers = /* @__PURE__ */ Object.create(null), params = /* @__PURE__ */ Object.create(null), mustUnescape = !1, isEscaping = !1, inQuotes = !1, extensionName, paramName, start = -1, code = -1, end = -1, i = 0;
+      let offers = /* @__PURE__ */ Object.create(null), params = /* @__PURE__ */ Object.create(null), mustUnescape = !1, isEscaping = !1, inQuotes = !1, extensionName, paramName, start2 = -1, code = -1, end = -1, i = 0;
       for (; i < header.length; i++)
         if (code = header.charCodeAt(i), extensionName === void 0)
           if (end === -1 && tokenChars[code] === 1)
-            start === -1 && (start = i);
+            start2 === -1 && (start2 = i);
           else if (i !== 0 && (code === 32 || code === 9))
-            end === -1 && start !== -1 && (end = i);
+            end === -1 && start2 !== -1 && (end = i);
           else if (code === 59 || code === 44) {
-            if (start === -1)
+            if (start2 === -1)
               throw new SyntaxError(`Unexpected character at index ${i}`);
             end === -1 && (end = i);
-            let name = header.slice(start, end);
-            code === 44 ? (push(offers, name, params), params = /* @__PURE__ */ Object.create(null)) : extensionName = name, start = end = -1;
+            let name = header.slice(start2, end);
+            code === 44 ? (push(offers, name, params), params = /* @__PURE__ */ Object.create(null)) : extensionName = name, start2 = end = -1;
           } else
             throw new SyntaxError(`Unexpected character at index ${i}`);
         else if (paramName === void 0)
           if (end === -1 && tokenChars[code] === 1)
-            start === -1 && (start = i);
+            start2 === -1 && (start2 = i);
           else if (code === 32 || code === 9)
-            end === -1 && start !== -1 && (end = i);
+            end === -1 && start2 !== -1 && (end = i);
           else if (code === 59 || code === 44) {
-            if (start === -1)
+            if (start2 === -1)
               throw new SyntaxError(`Unexpected character at index ${i}`);
-            end === -1 && (end = i), push(params, header.slice(start, end), !0), code === 44 && (push(offers, extensionName, params), params = /* @__PURE__ */ Object.create(null), extensionName = void 0), start = end = -1;
-          } else if (code === 61 && start !== -1 && end === -1)
-            paramName = header.slice(start, i), start = end = -1;
+            end === -1 && (end = i), push(params, header.slice(start2, end), !0), code === 44 && (push(offers, extensionName, params), params = /* @__PURE__ */ Object.create(null), extensionName = void 0), start2 = end = -1;
+          } else if (code === 61 && start2 !== -1 && end === -1)
+            paramName = header.slice(start2, i), start2 = end = -1;
           else
             throw new SyntaxError(`Unexpected character at index ${i}`);
         else if (isEscaping) {
           if (tokenChars[code] !== 1)
             throw new SyntaxError(`Unexpected character at index ${i}`);
-          start === -1 ? start = i : mustUnescape || (mustUnescape = !0), isEscaping = !1;
+          start2 === -1 ? start2 = i : mustUnescape || (mustUnescape = !0), isEscaping = !1;
         } else if (inQuotes)
           if (tokenChars[code] === 1)
-            start === -1 && (start = i);
-          else if (code === 34 && start !== -1)
+            start2 === -1 && (start2 = i);
+          else if (code === 34 && start2 !== -1)
             inQuotes = !1, end = i;
           else if (code === 92)
             isEscaping = !0;
@@ -12153,21 +12153,21 @@ var require_extension = __commonJS({
         else if (code === 34 && header.charCodeAt(i - 1) === 61)
           inQuotes = !0;
         else if (end === -1 && tokenChars[code] === 1)
-          start === -1 && (start = i);
-        else if (start !== -1 && (code === 32 || code === 9))
+          start2 === -1 && (start2 = i);
+        else if (start2 !== -1 && (code === 32 || code === 9))
           end === -1 && (end = i);
         else if (code === 59 || code === 44) {
-          if (start === -1)
+          if (start2 === -1)
             throw new SyntaxError(`Unexpected character at index ${i}`);
           end === -1 && (end = i);
-          let value = header.slice(start, end);
-          mustUnescape && (value = value.replace(/\\/g, ""), mustUnescape = !1), push(params, paramName, value), code === 44 && (push(offers, extensionName, params), params = /* @__PURE__ */ Object.create(null), extensionName = void 0), paramName = void 0, start = end = -1;
+          let value = header.slice(start2, end);
+          mustUnescape && (value = value.replace(/\\/g, ""), mustUnescape = !1), push(params, paramName, value), code === 44 && (push(offers, extensionName, params), params = /* @__PURE__ */ Object.create(null), extensionName = void 0), paramName = void 0, start2 = end = -1;
         } else
           throw new SyntaxError(`Unexpected character at index ${i}`);
-      if (start === -1 || inQuotes || code === 32 || code === 9)
+      if (start2 === -1 || inQuotes || code === 32 || code === 9)
         throw new SyntaxError("Unexpected end of input");
       end === -1 && (end = i);
-      let token = header.slice(start, end);
+      let token = header.slice(start2, end);
       return extensionName === void 0 ? push(offers, token, params) : (paramName === void 0 ? push(params, token, !0) : mustUnescape ? push(params, paramName, token.replace(/\\/g, "")) : push(params, paramName, token), push(offers, extensionName, params)), offers;
     }
     function format(extensions) {
@@ -12842,27 +12842,27 @@ var require_subprotocol = __commonJS({
     "use strict";
     var { tokenChars } = require_validation();
     function parse3(header) {
-      let protocols = /* @__PURE__ */ new Set(), start = -1, end = -1, i = 0;
+      let protocols = /* @__PURE__ */ new Set(), start2 = -1, end = -1, i = 0;
       for (i; i < header.length; i++) {
         let code = header.charCodeAt(i);
         if (end === -1 && tokenChars[code] === 1)
-          start === -1 && (start = i);
+          start2 === -1 && (start2 = i);
         else if (i !== 0 && (code === 32 || code === 9))
-          end === -1 && start !== -1 && (end = i);
+          end === -1 && start2 !== -1 && (end = i);
         else if (code === 44) {
-          if (start === -1)
+          if (start2 === -1)
             throw new SyntaxError(`Unexpected character at index ${i}`);
           end === -1 && (end = i);
-          let protocol2 = header.slice(start, end);
+          let protocol2 = header.slice(start2, end);
           if (protocols.has(protocol2))
             throw new SyntaxError(`The "${protocol2}" subprotocol is duplicated`);
-          protocols.add(protocol2), start = end = -1;
+          protocols.add(protocol2), start2 = end = -1;
         } else
           throw new SyntaxError(`Unexpected character at index ${i}`);
       }
-      if (start === -1 || end !== -1)
+      if (start2 === -1 || end !== -1)
         throw new SyntaxError("Unexpected end of input");
-      let protocol = header.slice(start, i);
+      let protocol = header.slice(start2, i);
       if (protocols.has(protocol))
         throw new SyntaxError(`The "${protocol}" subprotocol is duplicated`);
       return protocols.add(protocol), protocols;
@@ -13061,13 +13061,13 @@ var require_websocket_server = __commonJS({
           }
         }
         if (this.options.verifyClient) {
-          let info = {
+          let info2 = {
             origin: req.headers[`${version3 === 8 ? "sec-websocket-origin" : "origin"}`],
             secure: !!(req.socket.authorized || req.socket.encrypted),
             req
           };
           if (this.options.verifyClient.length === 2) {
-            this.options.verifyClient(info, (verified, code, message, headers) => {
+            this.options.verifyClient(info2, (verified, code, message, headers) => {
               if (!verified)
                 return abortHandshake(socket, code || 401, message, headers);
               this.completeUpgrade(
@@ -13082,7 +13082,7 @@ var require_websocket_server = __commonJS({
             });
             return;
           }
-          if (!this.options.verifyClient(info)) return abortHandshake(socket, 401);
+          if (!this.options.verifyClient(info2)) return abortHandshake(socket, 401);
         }
         this.completeUpgrade(extensions, key, protocols, req, socket, head, cb);
       }
@@ -13186,13 +13186,106 @@ var require_ws = __commonJS({
   }
 });
 
+// src/ports.js
+var require_ports = __commonJS({
+  "src/ports.js"(exports2, module2) {
+    "use strict";
+    var fs2 = require("fs"), os2 = require("os"), path2 = require("path"), net2 = require("net"), KNOWN = [
+      { app: "cue-flash", name: "CueControl (Cue Flash)", ports: { http: 3e3 } },
+      { app: "bitfocus-companion", name: "Bitfocus Companion", ports: { web: 8e3, satellite: 16622, satelliteWs: 16623 } },
+      { app: "vmix", name: "vMix web controller", ports: { web: 8088 } },
+      { app: "qlab", name: "QLab", ports: { osc: 53e3, oscReply: 53001 } }
+    ];
+    function registryFile() {
+      if (process.env.UPSTAGE_PORTS_FILE) return process.env.UPSTAGE_PORTS_FILE;
+      if (process.platform === "win32") {
+        let base2 = process.env.ProgramData || process.env.PROGRAMDATA || "C:\\ProgramData";
+        return path2.join(base2, "Upstage Systems", "ports.json");
+      }
+      return process.platform === "darwin" ? path2.join(os2.homedir(), "Library", "Application Support", "Upstage Systems", "ports.json") : path2.join(process.env.XDG_CONFIG_HOME || path2.join(os2.homedir(), ".config"), "upstage-systems", "ports.json");
+    }
+    function read() {
+      try {
+        let data = JSON.parse(fs2.readFileSync(registryFile(), "utf8"));
+        if (data && typeof data.apps == "object") return data;
+      } catch {
+      }
+      return { version: 1, apps: {} };
+    }
+    function write(appId, entry) {
+      let file = registryFile();
+      try {
+        let data = read();
+        entry ? data.apps[appId] = Object.assign({}, entry, { updated: (/* @__PURE__ */ new Date()).toISOString() }) : delete data.apps[appId], fs2.mkdirSync(path2.dirname(file), { recursive: !0 });
+        let tmp = file + "." + process.pid + ".tmp";
+        return fs2.writeFileSync(tmp, JSON.stringify(data, null, 2)), fs2.renameSync(tmp, file), !0;
+      } catch {
+        return !1;
+      }
+    }
+    function taken(appId) {
+      let out = {}, add = (name, ports2) => {
+        for (let k of Object.keys(ports2 || {})) {
+          let p = parseInt(ports2[k], 10);
+          p > 0 && !out[p] && (out[p] = name);
+        }
+      }, data = read();
+      for (let id of Object.keys(data.apps))
+        id !== appId && add(data.apps[id].name || id, data.apps[id].ports);
+      for (let k of KNOWN)
+        k.app !== appId && !data.apps[k.app] && add(k.name, k.ports);
+      return out;
+    }
+    function canBind(port, host) {
+      return new Promise((resolve) => {
+        let s = net2.createServer();
+        s.once("error", () => resolve(!1)), s.listen({ port, host: host || "0.0.0.0", exclusive: !0 }, () => s.close(() => resolve(!0)));
+      });
+    }
+    function candidates(saved2, preferred) {
+      let list = [], push = (p) => {
+        p = parseInt(p, 10), p > 0 && p < 65536 && list.indexOf(p) < 0 && list.push(p);
+      };
+      push(saved2);
+      for (let i = 0; i <= 30; i++) push(preferred + i);
+      return list;
+    }
+    async function plan(appId, wanted) {
+      let others = taken(appId), mine = (read().apps[appId] || {}).ports || {}, chosen = {}, notes = [], used = {};
+      for (let kind of Object.keys(wanted)) {
+        let w = wanted[kind];
+        if (w.fixed) {
+          chosen[kind] = w.fixed;
+          continue;
+        }
+        for (let p of candidates(mine[kind], w.preferred))
+          if (!used[p]) {
+            if (others[p]) {
+              (p === w.preferred || p === mine[kind]) && notes.push(kind + " port " + p + " belongs to " + others[p]);
+              continue;
+            }
+            if (!await canBind(p)) {
+              (p === w.preferred || p === mine[kind]) && notes.push(kind + " port " + p + " is in use by another program on this computer");
+              continue;
+            }
+            chosen[kind] = p, used[p] = !0;
+            break;
+          }
+        chosen[kind] || notes.push("No free " + kind + " port found near " + w.preferred);
+      }
+      return { ports: chosen, notes, file: registryFile(), others };
+    }
+    module2.exports = { registryFile, read, write, taken, canBind, plan, KNOWN };
+  }
+});
+
 // src/server.js
-var http = require("http"), net = require("net"), fs = require("fs"), path = require("path"), os = require("os"), crypto8 = require("crypto"), Aedes = require_aedes(), { WebSocketServer, createWebSocketStream } = require_ws(), VERSION = "1.0.0", ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", SALT = "upstage-prompter-v1", ITER = 2e4;
+var http = require("http"), net = require("net"), fs = require("fs"), path = require("path"), os = require("os"), crypto8 = require("crypto"), Aedes = require_aedes(), { WebSocketServer, createWebSocketStream } = require_ws(), ports = require_ports(), VERSION = "1.1.0", APP_ID = "prompter", APP_NAME = "Upstage Prompter", PREFERRED_HTTP = 8420, PREFERRED_MQTT = 1883, ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", SALT = "upstage-prompter-v1", ITER = 2e4;
 function arg(name, fallback) {
   let i = process.argv.indexOf("--" + name);
   return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : process.env["PROMPTER_" + name.toUpperCase().replace(/-/g, "_")] || fallback;
 }
-var PORT = parseInt(arg("port", "8080"), 10), MQTT_PORT = parseInt(arg("mqtt-port", "1883"), 10);
+var flag = (name) => process.argv.indexOf("--" + name) > 0, FIXED_HTTP = parseInt(arg("port", ""), 10) || 0, FIXED_MQTT = parseInt(arg("mqtt-port", ""), 10) || 0, PORT = 0, MQTT_PORT = 0, portNotes = [];
 function findRoot() {
   let given = arg("root", "");
   if (given) return path.resolve(given);
@@ -13203,7 +13296,17 @@ function findRoot() {
   }
   return path.resolve(__dirname, "..");
 }
-var ROOT = findRoot(), DATA_FILE = path.join(__dirname, "prompter-data.json"), aedes = Aedes(), latestStatus = /* @__PURE__ */ new Map(), saved = {};
+var ROOT = findRoot();
+function dataDir() {
+  let given = arg("data", "");
+  return given ? path.resolve(given) : process.platform === "win32" && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Upstage Systems", "Prompter") : __dirname;
+}
+var DATA_DIR = dataDir();
+try {
+  fs.mkdirSync(DATA_DIR, { recursive: !0 });
+} catch {
+}
+var DATA_FILE = path.join(DATA_DIR, "prompter-data.json"), aedes = Aedes(), latestStatus = /* @__PURE__ */ new Map(), saved = {};
 try {
   saved = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
 } catch {
@@ -13220,13 +13323,7 @@ for (let topic of Object.keys(saved))
   aedes.publish({ topic, payload: Buffer.from(saved[topic], "utf8"), qos: 0, retain: !0 }, () => {
   });
 aedes.on("publish", (packet) => {
-  if (packet.topic.startsWith("upstage/prompter/") && (packet.retain && /\/script$/.test(packet.topic) && (packet.payload.length ? saved[packet.topic] = packet.payload.toString("utf8") : delete saved[packet.topic], persist()), /\/status$/.test(packet.topic))) {
-    let id = packet.topic.split("/")[3];
-    try {
-      latestStatus.set(id, JSON.parse(packet.payload.toString("utf8")));
-    } catch {
-    }
-  }
+  packet.topic.startsWith("upstage/prompter/") && (packet.retain && /\/script$/.test(packet.topic) && (packet.payload.length ? saved[packet.topic] = packet.payload.toString("utf8") : delete saved[packet.topic], persist()), /\/status$/.test(packet.topic) && latestStatus.set(packet.topic.split("/")[3], packet.payload.toString("utf8")));
 });
 var derived = /* @__PURE__ */ new Map();
 function cleanCode(s) {
@@ -13245,6 +13342,20 @@ function derive(code) {
 }
 function base(code) {
   return "upstage/prompter/v1/" + derive(code).id + "/";
+}
+function decrypt(code, text) {
+  try {
+    let box = JSON.parse(text);
+    if (!box || box.e !== 1) return box;
+    let data = Buffer.from(box.d, "base64"), d = crypto8.createDecipheriv("aes-256-gcm", derive(code).key, Buffer.from(box.iv, "base64"));
+    return d.setAuthTag(data.subarray(data.length - 16)), JSON.parse(Buffer.concat([d.update(data.subarray(0, data.length - 16)), d.final()]).toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+var seq = Date.now();
+function command(code, cmd, value) {
+  return encrypt(code, { c: cmd, v: value === "" || value === void 0 ? null : value, f: "server", n: ++seq });
 }
 function encrypt(code, obj) {
   let iv = crypto8.randomBytes(12), c = crypto8.createCipheriv("aes-256-gcm", derive(code).key, iv), ct = Buffer.concat([c.update(JSON.stringify(obj), "utf8"), c.final(), c.getAuthTag()]);
@@ -13269,9 +13380,12 @@ var MIME = {
   ".mp4": "video/mp4",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/plain; charset=utf-8"
-}, CONFIG_JS = `/* Written by the Prompter server: use its built-in relay. */
-window.PROMPTER_CONFIG = { broker: 'local', server: true, version: '` + VERSION + `' };
+};
+function configJs() {
+  return `/* Written by the Prompter server: use its built-in relay. */
+window.PROMPTER_CONFIG = ` + JSON.stringify({ broker: "local", server: !0, plain: !0, session: !1, mqttPort: MQTT_PORT || null, version: VERSION }) + `;
 `;
+}
 function send(res, status, body, type, extra) {
   res.writeHead(status, Object.assign({ "Content-Type": type || "application/json", "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" }, extra || {})), res.end(body);
 }
@@ -13288,7 +13402,7 @@ async function api(req, res, parts) {
   if (!validCode(code)) return send(res, 400, JSON.stringify({ ok: !1, error: "Room code must be the 8 letters and numbers shown on the iPad." }));
   let cmd = decodeURIComponent(parts[1] || "").toLowerCase(), value = parts.slice(2).map(decodeURIComponent).join(" "), topics = base(code);
   if (!cmd || cmd === "status") {
-    let st = latestStatus.get(derive(code).id) || { online: !1 };
+    let raw = latestStatus.get(derive(code).id), st = raw && decrypt(code, raw) || { online: !1 };
     return send(res, 200, JSON.stringify(st));
   }
   if (cmd === "script") {
@@ -13299,14 +13413,15 @@ async function api(req, res, parts) {
     } catch {
       script = { title: "", text: body };
     }
-    return !script || typeof script.text != "string" || !script.text.trim() ? send(res, 400, JSON.stringify({ ok: !1, error: "The script is empty." })) : (await publish(topics + "script", encrypt(code, { title: String(script.title || ""), text: script.text, rev: Date.now() }), !0), send(res, 200, JSON.stringify({ ok: !0, sent: "script", words: (script.text.match(/\S+/g) || []).length })));
+    return !script || typeof script.text != "string" || !script.text.trim() ? send(res, 400, JSON.stringify({ ok: !1, error: "The script is empty." })) : (await publish(topics + "script", encrypt(code, { title: String(script.title || ""), text: script.text, rev: Date.now(), f: "server" }), !0), send(res, 200, JSON.stringify({ ok: !0, sent: "script", words: (script.text.match(/\S+/g) || []).length })));
   }
   if (!/^[a-z+\-]+$/.test(cmd)) return send(res, 400, JSON.stringify({ ok: !1, error: "Unknown command." }));
+  await publish(topics + "cmd", command(code, cmd, value), !1);
   let msg = value ? cmd + " " + value : cmd;
-  return await publish(topics + "cmd", msg, !1), send(res, 200, JSON.stringify({ ok: !0, sent: msg }));
+  return send(res, 200, JSON.stringify({ ok: !0, sent: msg }));
 }
 function serveFile(req, res, urlPath) {
-  if (urlPath === "/js/config.js") return send(res, 200, CONFIG_JS, MIME[".js"]);
+  if (urlPath === "/js/config.js") return send(res, 200, configJs(), MIME[".js"]);
   let rel = decodeURIComponent(urlPath);
   rel.endsWith("/") && (rel += "index.html");
   let file = path.resolve(ROOT, "." + rel), inside = file === ROOT || file.startsWith(ROOT + path.sep), hidden = rel.split("/").some((p) => p.startsWith(".")) || rel.startsWith("/server/");
@@ -13315,8 +13430,8 @@ function serveFile(req, res, urlPath) {
     if (err || !st.isFile()) return send(res, 404, "Not found", "text/plain");
     let type = MIME[path.extname(file).toLowerCase()] || "application/octet-stream", range = req.headers.range;
     if (range && /^bytes=\d*-\d*$/.test(range)) {
-      let m = range.slice(6).split("-"), start = m[0] ? parseInt(m[0], 10) : 0, end = m[1] ? Math.min(parseInt(m[1], 10), st.size - 1) : st.size - 1;
-      res.writeHead(206, { "Content-Type": type, "Content-Range": "bytes " + start + "-" + end + "/" + st.size, "Accept-Ranges": "bytes", "Content-Length": end - start + 1, "Cache-Control": "no-cache" }), fs.createReadStream(file, { start, end }).pipe(res);
+      let m = range.slice(6).split("-"), start2 = m[0] ? parseInt(m[0], 10) : 0, end = m[1] ? Math.min(parseInt(m[1], 10), st.size - 1) : st.size - 1;
+      res.writeHead(206, { "Content-Type": type, "Content-Range": "bytes " + start2 + "-" + end + "/" + st.size, "Accept-Ranges": "bytes", "Content-Length": end - start2 + 1, "Cache-Control": "no-cache" }), fs.createReadStream(file, { start: start2, end }).pipe(res);
       return;
     }
     if (res.writeHead(200, { "Content-Type": type, "Content-Length": st.size, "Accept-Ranges": "bytes", "Cache-Control": "no-cache" }), req.method === "HEAD") return res.end();
@@ -13331,7 +13446,8 @@ var server = http.createServer((req, res) => {
     api(req, res, parts).catch((e) => send(res, 500, JSON.stringify({ ok: !1, error: e.message })));
     return;
   }
-  if (urlPath === "/health") return send(res, 200, JSON.stringify({ ok: !0, version: VERSION }));
+  if (urlPath === "/health") return send(res, 200, JSON.stringify(info()));
+  if (urlPath === "/server" || urlPath === "/server.html") return send(res, 200, statusPage(), MIME[".html"]);
   serveFile(req, res, urlPath);
 }), wss = new WebSocketServer({ noServer: !0, handleProtocols: (protocols) => protocols.has("mqtt") ? "mqtt" : !1 });
 server.on("upgrade", (req, socket, head) => {
@@ -13345,32 +13461,100 @@ function lanAddresses() {
   let out = [], ifaces = os.networkInterfaces();
   for (let name of Object.keys(ifaces))
     for (let a of ifaces[name] || [])
-      (a.family === "IPv4" || a.family === 4) && !a.internal && out.push(a.address);
-  return out;
+      (a.family === "IPv4" || a.family === 4) && !a.internal && !/^169\.254\./.test(a.address) && out.push({ ip: a.address, name });
+  let score = (x) => (/^(192\.168|10)\./.test(x.ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(x.ip) ? 0 : 1) + (/vethernet|virtual|vmware|vbox|hyper-v|wsl|docker|tailscale|zerotier/i.test(x.name) ? 2 : 0);
+  return out.sort((x, y) => score(x) - score(y)).map((x) => x.ip);
 }
-server.on("error", (e) => {
-  e.code === "EADDRINUSE" ? console.error(`
-Port ` + PORT + ` is already in use. Close the other program, or start with --port 8090.
-`) : console.error(e), process.exit(1);
-});
-server.listen(PORT, () => {
-  let ips = lanAddresses(), host = ips[0] || "localhost", line = (label, value) => console.log("  " + (label + ":").padEnd(17) + value);
+function info() {
+  let ips = lanAddresses(), host = ips[0] || "localhost";
+  return {
+    ok: !0,
+    app: APP_NAME,
+    version: VERSION,
+    httpPort: PORT,
+    mqttPort: MQTT_PORT || null,
+    addresses: ips,
+    prompter: "http://" + host + ":" + PORT + "/prompter.html",
+    remote: "http://" + host + ":" + PORT + "/remote.html",
+    notes: portNotes,
+    registry: ports.registryFile()
+  };
+}
+function esc(t) {
+  return String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+function statusPage() {
+  let i = info(), rows = (i.addresses.length ? i.addresses : ["localhost"]).map((ip) => "<li><code>http://" + esc(ip) + ":" + PORT + "/prompter.html</code></li>").join(""), notes = i.notes.length ? '<div class="card note"><div class="label">Ports</div><ul>' + i.notes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul></div>" : "";
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Upstage Prompter server</title><link rel="icon" href="assets/logos/favicon.svg"><link rel="stylesheet" href="assets/app.css"><style>body{padding:32px}.wrap{max-width:760px;margin:0 auto}.card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px;margin:0 0 16px}.label{font:600 13px/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}h1{font:600 36px/1.1 var(--font-display);text-transform:uppercase;margin:0 0 20px}code{font-family:var(--font-mono)}ul{margin:0;padding-left:20px;line-height:1.8}.row{display:flex;flex-wrap:wrap;align-items:center}.row>*{margin:0 24px 12px 0}#qr{width:180px;height:180px;background:#fff;padding:10px;border-radius:4px}.note{border-color:var(--accent)}a{color:var(--signal)}</style></head><body><div class="wrap"><h1>Prompter server is running</h1><div class="card"><div class="label">On the iPad</div><div class="row"><div id="qr"></div><div>Open this address in Safari on the iPad, on the same Wi-Fi as this computer:<ul>' + rows + '</ul></div></div></div><div class="card"><div class="label">Companion</div><ul><li>Generic HTTP: <code>http://' + esc(i.addresses[0] || "localhost") + ":" + PORT + "/api/&lt;ROOM CODE&gt;/play</code></li>" + (MQTT_PORT ? "<li>Generic MQTT: host <code>" + esc(i.addresses[0] || "localhost") + "</code>, port <code>" + MQTT_PORT + "</code></li>" : "<li>MQTT is off because no free port was found.</li>") + "</ul></div>" + notes + '<div class="card"><div class="label">This computer</div><ul><li>Web port <code>' + PORT + "</code>" + (MQTT_PORT ? ", MQTT port <code>" + MQTT_PORT + "</code>" : "") + "</li><li>Ports are recorded for other Upstage apps in <code>" + esc(i.registry) + "</code></li><li>Version " + VERSION + '</li></ul></div><p><a href="prompter.html">Open the prompter on this computer</a> &middot; <a href="remote.html">Open the remote</a></p></div><script src="vendor/qrcode.js"></script><script>try{var q=qrcode(0,"M");q.addData(' + JSON.stringify(i.prompter) + ');q.make();document.getElementById("qr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}catch(e){}</script></body></html>';
+}
+function listen(srv, port) {
+  return new Promise((resolve, reject) => {
+    let onErr = (e) => {
+      srv.removeListener("listening", onOk), reject(e);
+    }, onOk = () => {
+      srv.removeListener("error", onErr), resolve();
+    };
+    srv.once("error", onErr), srv.once("listening", onOk), srv.listen(port);
+  });
+}
+async function choosePorts() {
+  let wanted = {
+    http: FIXED_HTTP ? { fixed: FIXED_HTTP } : { preferred: PREFERRED_HTTP },
+    mqtt: FIXED_MQTT ? { fixed: FIXED_MQTT } : { preferred: PREFERRED_MQTT }
+  };
+  return ports.plan(APP_ID, wanted);
+}
+async function checkOnly() {
+  let p = await choosePorts(), others = Object.keys(p.others).map(Number).sort((a, b) => a - b).map((n) => n + " " + p.others[n]);
+  console.log("Upstage Prompter will use web port " + (p.ports.http || "none") + " and MQTT port " + (p.ports.mqtt || "none") + ".");
+  for (let n of p.notes) console.log("Note: " + n + ".");
+  others.length && console.log("Ports kept free for other apps: " + others.join(", ") + "."), flag("register") && p.ports.http && ports.write(APP_ID, { name: APP_NAME, ports: p.ports, path: __filename, version: VERSION });
+}
+async function start() {
+  let tcp = net.createServer(aedes.handle);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let p = await choosePorts();
+    attempt === 0 && portNotes.push(...p.notes), p.ports.http || (console.error(`
+No free web port. Close another program, or start with --port 8490.
+`), process.exit(1));
+    try {
+      await listen(server, p.ports.http), PORT = p.ports.http;
+    } catch (e) {
+      (FIXED_HTTP || e.code !== "EADDRINUSE") && (console.error(e.code === "EADDRINUSE" ? `
+Port ` + p.ports.http + ` is already in use. Close the other program, or start with another --port.
+` : e), process.exit(1));
+      continue;
+    }
+    if (p.ports.mqtt)
+      try {
+        await listen(tcp, p.ports.mqtt), MQTT_PORT = p.ports.mqtt;
+      } catch (e) {
+        portNotes.push("MQTT port " + p.ports.mqtt + " could not be opened (" + e.code + "), so Companion MQTT is off. HTTP commands still work.");
+      }
+    break;
+  }
+  PORT || (console.error(`
+Could not open a web port.
+`), process.exit(1)), PORT !== PREFERRED_HTTP && !FIXED_HTTP && portNotes.push("The web pages use port " + PORT + " instead of " + PREFERRED_HTTP + "."), MQTT_PORT && MQTT_PORT !== PREFERRED_MQTT && !FIXED_MQTT && portNotes.push("Companion MQTT uses port " + MQTT_PORT + " instead of " + PREFERRED_MQTT + "."), ports.write(APP_ID, { name: APP_NAME, ports: Object.assign({ http: PORT }, MQTT_PORT ? { mqtt: MQTT_PORT } : {}), path: __filename, version: VERSION });
+  let i = info();
+  try {
+    fs.writeFileSync(path.join(DATA_DIR, "server.json"), JSON.stringify(Object.assign({ pid: process.pid, started: (/* @__PURE__ */ new Date()).toISOString() }, i), null, 2));
+  } catch {
+  }
+  let line = (label, value) => console.log("  " + (label + ":").padEnd(17) + value);
   console.log(`
 Upstage Prompter server ` + VERSION + ` is running. No internet needed.
-`), line("iPad prompter", "http://" + host + ":" + PORT + "/prompter.html"), line("Phone remote", "http://" + host + ":" + PORT + "/remote.html"), line("Companion HTTP", "http://" + host + ":" + PORT + "/api/<ROOM CODE>/play"), ips.length > 1 && console.log(`
-  This computer has more than one address: ` + ips.join(", ") + `
-  Use the one on the same Wi-Fi as the iPad and phone.`), console.log(`
-Leave this window open while you prompt. Press Ctrl+C to stop.
+`), line("iPad prompter", i.prompter), line("Phone remote", i.remote), line("Companion HTTP", "http://" + (i.addresses[0] || "localhost") + ":" + PORT + "/api/<ROOM CODE>/play"), line("Companion MQTT", MQTT_PORT ? (i.addresses[0] || "localhost") + " port " + MQTT_PORT : "off"), i.addresses.length > 1 && console.log(`
+  This computer has more than one address: ` + i.addresses.join(", ") + `
+  Use the one on the same Wi-Fi as the iPad and phone.`);
+  for (let n of portNotes) console.log("  Note: " + n);
+  console.log(`
+Leave this running while you prompt. Press Ctrl+C to stop.
 `);
-});
-var tcp = net.createServer(aedes.handle);
-tcp.on("error", (e) => {
-  e.code === "EADDRINUSE" ? console.log("  Note: port " + MQTT_PORT + " is taken (is another MQTT broker running?), so Companion MQTT is off. HTTP commands still work.") : console.log("  Note: Companion MQTT is off (" + e.message + ").");
-});
-tcp.listen(MQTT_PORT, () => {
-  console.log("  Companion MQTT:  " + (lanAddresses()[0] || "localhost") + " port " + MQTT_PORT);
-});
+}
 process.on("SIGINT", () => {
   console.log(`
 Stopping.`), process.exit(0);
 });
+process.on("SIGTERM", () => process.exit(0));
+flag("check-ports") ? checkOnly().then(() => process.exit(0)) : flag("unregister") ? (ports.write(APP_ID, null), console.log("Removed Upstage Prompter from the port registry."), process.exit(0)) : start();

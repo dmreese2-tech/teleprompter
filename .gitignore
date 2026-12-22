@@ -1,2 +1,4 @@
+.build/
+installer/windows/tray/rsrc_windows_amd64.syso
 server/node_modules/
 server/prompter-data.json

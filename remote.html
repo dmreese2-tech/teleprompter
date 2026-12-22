@@ -59,6 +59,7 @@
   .join input{-webkit-flex:1;flex:1;font:500 22px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
   .join .btn{margin-left:8px}
   .warn{color:var(--accent)}
+  .card.lock{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -82,6 +83,11 @@
       <div class="label">On the iPad</div>
       <div class="now" id="nowTitle">No script yet</div>
       <div class="muted" id="nowInfo">Open the Script tab to send one.</div>
+    </div>
+    <div class="card lock" id="lockNote" hidden>
+      <div class="label" id="lockTitle">Another phone has control</div>
+      <p class="help" id="lockText"></p>
+      <button class="btn primary" id="takeCtl" type="button" hidden>Take control</button>
     </div>
     <button class="btn primary big" id="play" type="button">Play</button>
     <div class="grid4">
@@ -175,6 +181,8 @@
     </div>
     <div class="card">
       <div class="label">Companion and Stream Deck</div>
+      <p class="help" id="companionOnline" hidden>Online sessions take commands only from the phone that joined, so nobody watching the public relay can drive your prompter. To run it from Companion or a Stream Deck, use the Prompter server on your booth computer, which works with no internet.</p>
+      <div id="companionLocal">
       <p class="help">Add a Generic MQTT connection in Companion with these details, then make buttons that publish the commands below to the command topic.</p>
       <div style="margin-top:8px">
         <div class="kv"><span class="k">Host</span><code id="cHost"></code><button class="btn" type="button" data-copy="cHost">Copy</button></div>
@@ -187,6 +195,7 @@
         <div class="kv"><span class="k">HTTP</span><code id="cHttp"></code><button class="btn" type="button" data-copy="cHttp">Copy</button></div>
       </div>
       <p class="help">Commands: <code>play</code> <code>pause</code> <code>toggle</code> <code>top</code> <code>faster</code> <code>slower</code> <code>speed 4</code> <code>forward</code> <code>back</code> <code>next</code> <code>prev</code> <code>section 2</code> <code>jump 50</code> <code>bigger</code> <code>smaller</code> <code>mirror</code> <code>flip</code>. The status topic sends JSON such as <code>playing</code>, <code>speed</code> and <code>pos</code> for button feedback.</p>
+      </div>
     </div>
   </section>
 </main>
