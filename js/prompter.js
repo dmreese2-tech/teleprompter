@@ -12,7 +12,7 @@
   var settings = Object.assign({}, DEFAULTS, L.store('settings') || {});
   var hash = L.readHash();
   var code = L.validCode(hash.room) ? L.cleanCode(hash.room) : (L.validCode(L.store('room')) ? L.store('room') : L.newCode());
-  var broker = hash.b || L.store('broker') || 'emqx';
+  var broker = hash.b || L.store('broker') || L.defaultBroker();
   L.store('room', code);
   L.store('broker', broker);
   if (hash.room || hash.b) {
@@ -231,7 +231,7 @@
   /* ---------- pairing ---------- */
   function remoteUrl() {
     var u = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + 'remote.html#room=' + code;
-    if (broker !== 'emqx') u += '&b=' + encodeURIComponent(broker);
+    if (broker !== L.defaultBroker()) u += '&b=' + encodeURIComponent(broker);
     return u;
   }
   function drawPair() {

@@ -55,6 +55,18 @@
     return s;
   }
 
+  /* "local" is the relay built into the Prompter server (server/), on the
+     same address the page came from. It needs no internet. */
+  function localBroker() {
+    var proto = root.location && root.location.protocol === 'https:' ? 'wss://' : 'ws://';
+    var host = root.location ? root.location.host : 'localhost';
+    return { id: 'local', name: 'Prompter server on ' + host, ws: proto + host + '/mqtt', tcp: host.split(':')[0], port: 1883, local: true };
+  }
+  function defaultBroker() {
+    var c = root.PROMPTER_CONFIG || {};
+    return c.broker || 'emqx';
+  }
+
   /* A broker is one of the presets above, or any ws:// or wss:// address
      (your own Mosquitto, HiveMQ Cloud or EMQX Cloud relay). */
   function findBroker(id) {
@@ -62,26 +74,87 @@
       var host = id.replace(/^wss?:\/\//i, '').split(/[:/]/)[0];
       return { id: id, name: host, ws: id, tcp: host, port: 1883, custom: true };
     }
+    if (id === 'local') return localBroker();
     for (var i = 0; i < BROKERS.length; i++) if (BROKERS[i].id === id) return BROKERS[i];
-    return BROKERS[0];
+    return id ? BROKERS[0] : findBroker(defaultBroker());
   }
 
-  function hasCrypto() {
+  /* Encryption. Pages served over https (GitHub Pages) use the browser's
+     built-in WebCrypto. Pages served over plain http from the local server
+     can't, because browsers keep WebCrypto for secure pages, so they load
+     vendor/forge.min.js and do the same AES-GCM and PBKDF2 in JavaScript.
+     Both give identical results, so the two can talk to each other. */
+  var SALT = 'upstage-prompter-v1', ITER = 20000;
+
+  function nativeCrypto() {
     return !!(root.crypto && root.crypto.subtle && root.isSecureContext !== false);
   }
+  function hasCrypto() { return nativeCrypto() || !!root.forge; }
+
+  var forgeLoading = null;
+  function ensureCrypto() {
+    if (hasCrypto()) return Promise.resolve();
+    if (forgeLoading) return forgeLoading;
+    forgeLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      var here = document.querySelector('script[src*="link.js"]');
+      s.src = here ? here.getAttribute('src').replace(/js\/link\.js.*$/, 'vendor/forge.min.js') : 'vendor/forge.min.js';
+      s.onload = function () { root.forge ? resolve() : reject(new Error('forge missing')); };
+      s.onerror = function () { reject(new Error('Could not load the encryption library')); };
+      document.head.appendChild(s);
+    });
+    return forgeLoading;
+  }
+
+  function bytesToStr(b) { var s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return s; }
+  function strToBytes(s) { var b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; }
 
   /* Derive the AES key and the topic id from the room code. */
   function derive(code) {
-    var subtle = root.crypto.subtle;
-    return subtle.importKey('raw', enc.encode(cleanCode(code)), { name: 'PBKDF2' }, false, ['deriveBits'])
-      .then(function (base) {
-        return subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('upstage-prompter-v1'), iterations: 20000, hash: 'SHA-256' }, base, 512);
-      })
-      .then(function (bits) {
-        var all = new Uint8Array(bits);
-        return subtle.importKey('raw', all.slice(0, 32), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
-          .then(function (key) { return { key: key, id: hex(all.slice(32, 44)) }; });
-      });
+    var pass = cleanCode(code);
+    if (nativeCrypto()) {
+      var subtle = root.crypto.subtle;
+      return subtle.importKey('raw', enc.encode(pass), { name: 'PBKDF2' }, false, ['deriveBits'])
+        .then(function (base) {
+          return subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(SALT), iterations: ITER, hash: 'SHA-256' }, base, 512);
+        })
+        .then(function (bits) {
+          var all = new Uint8Array(bits);
+          return subtle.importKey('raw', all.slice(0, 32), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt'])
+            .then(function (key) { return { key: key, id: hex(all.slice(32, 44)) }; });
+        });
+    }
+    return ensureCrypto().then(function () {
+      var f = root.forge;
+      var all = strToBytes(f.pkcs5.pbkdf2(pass, SALT, ITER, 64, f.md.sha256.create()));
+      return { key: bytesToStr(all.slice(0, 32)), id: hex(all.slice(32, 44)) };
+    });
+  }
+
+  function aesEncrypt(key, iv, plain) {
+    if (typeof key !== 'string') {
+      return root.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, plain)
+        .then(function (ct) { return new Uint8Array(ct); });
+    }
+    var f = root.forge;
+    var c = f.cipher.createCipher('AES-GCM', key);
+    c.start({ iv: bytesToStr(iv), tagLength: 128 });
+    c.update(f.util.createBuffer(bytesToStr(plain)));
+    c.finish();
+    return Promise.resolve(strToBytes(c.output.getBytes() + c.mode.tag.getBytes()));
+  }
+
+  function aesDecrypt(key, iv, data) {
+    if (typeof key !== 'string') {
+      return root.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data)
+        .then(function (pt) { return new Uint8Array(pt); });
+    }
+    var f = root.forge;
+    if (data.length < 16) return Promise.reject(new Error('short'));
+    var d = f.cipher.createDecipher('AES-GCM', key);
+    d.start({ iv: bytesToStr(iv), tagLength: 128, tag: f.util.createBuffer(bytesToStr(data.subarray(data.length - 16))) });
+    d.update(f.util.createBuffer(bytesToStr(data.subarray(0, data.length - 16))));
+    return d.finish() ? Promise.resolve(strToBytes(d.output.getBytes())) : Promise.reject(new Error('bad tag'));
   }
 
   function Room(code, opts) {
@@ -107,10 +180,6 @@
 
   Room.prototype.start = function () {
     var self = this;
-    if (!hasCrypto()) {
-      this._setState('error', 'This browser can\u2019t encrypt. Open the page over https.');
-      return Promise.resolve();
-    }
     this._setState('connecting');
     return derive(this.code).then(function (d) {
       self.key = d.key;
@@ -164,16 +233,16 @@
   Room.prototype.encrypt = function (obj) {
     var iv = new Uint8Array(12);
     root.crypto.getRandomValues(iv);
-    return root.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, this.key, enc.encode(JSON.stringify(obj)))
-      .then(function (ct) { return JSON.stringify({ e: 1, iv: b64(iv), d: b64(new Uint8Array(ct)) }); });
+    return aesEncrypt(this.key, iv, enc.encode(JSON.stringify(obj)))
+      .then(function (ct) { return JSON.stringify({ e: 1, iv: b64(iv), d: b64(ct) }); });
   };
 
   Room.prototype.decrypt = function (text) {
     var box;
     try { box = JSON.parse(text); } catch (e) { return Promise.resolve(null); }
     if (!box || box.e !== 1) return Promise.resolve(null);
-    return root.crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, this.key, unb64(box.d))
-      .then(function (pt) { return JSON.parse(dec.decode(new Uint8Array(pt))); })
+    return aesDecrypt(this.key, unb64(box.iv), unb64(box.d))
+      .then(function (pt) { return JSON.parse(dec.decode(pt)); })
       .catch(function () { return null; });
   };
 
@@ -280,12 +349,16 @@
     validCode: validCode,
     prettyCode: prettyCode,
     findBroker: findBroker,
+    defaultBroker: defaultBroker,
+    localBroker: localBroker,
+    ensureCrypto: ensureCrypto,
     parseCommand: parseCommand,
     parseScript: parseScript,
     sections: sections,
     wordCount: wordCount,
     store: store,
     readHash: readHash,
-    hasCrypto: hasCrypto
+    hasCrypto: hasCrypto,
+    _crypto: { derive: derive, encrypt: aesEncrypt, decrypt: aesDecrypt }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

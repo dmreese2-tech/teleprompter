@@ -48,7 +48,9 @@
     <li>For a clean full-screen view, add the prompter to the iPad Home Screen and set Auto-Lock to Never while you prompt.</li>
   </ol>
   <h3>How it connects</h3>
-  <p class="lead" style="font-size:16px;line-height:24px">The two devices meet on a free public MQTT relay over a secure WebSocket, so nothing needs installing and they don't have to be on the same Wi-Fi. The script is encrypted with the room code before it leaves the phone. Play, pause and speed commands travel as plain words so Companion can send them too.</p>
+  <p class="lead" style="font-size:16px;line-height:24px"><strong>With no internet:</strong> run the Prompter server on a booth computer on the same Wi-Fi as the iPad and phone. Open the address it prints on the iPad, and the two devices talk only through that computer. Companion can send commands to it by MQTT or plain HTTP.</p>
+  <p class="lead" style="font-size:16px;line-height:24px"><strong>With internet:</strong> open this page as is. The two devices meet on a free public MQTT relay over a secure WebSocket, so they don't have to be on the same Wi-Fi.</p>
+  <p class="lead" style="font-size:16px;line-height:24px">Either way, the script is encrypted with the room code before it leaves the phone. Play, pause and speed commands travel as plain words so Companion can send them too.</p>
 </main>
 <footer><div class="wrap">Upstage Systems · Douglas Reese</div></footer>
 </body>

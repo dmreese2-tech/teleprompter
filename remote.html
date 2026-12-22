@@ -182,12 +182,17 @@
         <div class="kv"><span class="k">Command topic</span><code id="cCmd"></code><button class="btn" type="button" data-copy="cCmd">Copy</button></div>
         <div class="kv"><span class="k">Status topic</span><code id="cStatus"></code><button class="btn" type="button" data-copy="cStatus">Copy</button></div>
       </div>
+      <div id="httpWrap" hidden>
+        <p class="help">Or use Companion's Generic HTTP module with a GET request. Change the last word to any command below; add a value after a slash, like <code>speed/4</code>.</p>
+        <div class="kv"><span class="k">HTTP</span><code id="cHttp"></code><button class="btn" type="button" data-copy="cHttp">Copy</button></div>
+      </div>
       <p class="help">Commands: <code>play</code> <code>pause</code> <code>toggle</code> <code>top</code> <code>faster</code> <code>slower</code> <code>speed 4</code> <code>forward</code> <code>back</code> <code>next</code> <code>prev</code> <code>section 2</code> <code>jump 50</code> <code>bigger</code> <code>smaller</code> <code>mirror</code> <code>flip</code>. The status topic sends JSON such as <code>playing</code>, <code>speed</code> and <code>pos</code> for button feedback.</p>
     </div>
   </section>
 </main>
 <div id="toast" class="hide"></div>
 
+<script src="js/config.js"></script>
 <script src="js/mqtt-lite.js"></script>
 <script src="js/link.js"></script>
 <script src="js/remote.js"></script>

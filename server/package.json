@@ -1,0 +1,19 @@
+{
+  "name": "upstage-prompter-server",
+  "version": "1.0.0",
+  "description": "Runs the Upstage Prompter on a local network with no internet.",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "build": "esbuild src/server.js --bundle --platform=node --target=node16 --minify-syntax --outfile=prompter-server.js --legal-comments=inline"
+  },
+  "dependencies": {
+    "aedes": "0.51.3",
+    "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  },
+  "license": "MIT"
+}

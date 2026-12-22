@@ -7,7 +7,7 @@
 
   var hash = L.readHash();
   var code = L.validCode(hash.room) ? L.cleanCode(hash.room) : L.store('remoteRoom');
-  var broker = hash.b || L.store('remoteBroker') || 'emqx';
+  var broker = hash.b || L.store('remoteBroker') || L.defaultBroker();
   if (!L.validCode(code)) code = null;
   if (code) L.store('remoteRoom', code);
   L.store('remoteBroker', broker);
@@ -208,7 +208,13 @@
       o.value = b.id; o.textContent = b.name;
       sel.appendChild(o);
     });
-    var o = document.createElement('option');
+    var o;
+    if ((window.PROMPTER_CONFIG || {}).server) {
+      o = document.createElement('option');
+      o.value = 'local'; o.textContent = L.localBroker().name + ' (no internet)';
+      sel.insertBefore(o, sel.firstChild);
+    }
+    o = document.createElement('option');
     o.value = 'custom'; o.textContent = 'My own relay';
     sel.appendChild(o);
     var custom = /^wss?:\/\//i.test(broker);
@@ -229,6 +235,11 @@
     var b = L.findBroker(broker);
     $('cHost').textContent = b.tcp;
     $('cPort').textContent = b.custom ? '(your relay\u2019s MQTT port)' : String(b.port);
+    $('httpWrap').hidden = !b.local;
+    if (b.local && room && room.code) {
+      var base = location.protocol + '//' + location.host + '/api/' + room.code + '/';
+      $('cHttp').textContent = base + 'play';
+    }
     var t = room && room.base ? room.topics() : null;
     $('cCmd').textContent = t ? t.cmd : 'Join a room first';
     $('cStatus').textContent = t ? t.status : 'Join a room first';
