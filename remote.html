@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompter remote · Upstage Systems</title>
+<meta name="description" content="Phone remote for the Upstage teleprompter: load a script, start, stop and set the speed.">
+<meta name="theme-color" content="#12161B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Prompt remote">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  header{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--bg-raised);border-bottom:1px solid var(--border);padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+  .bar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+  .bar img{width:40px;height:auto;margin-right:10px}
+  .bar h1{font:600 18px/1.1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;margin:0;-webkit-flex:1;flex:1}
+  .chip{font:500 12px/16px var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);white-space:nowrap}
+  nav{display:-webkit-flex;display:flex;margin-top:8px}
+  nav button{-webkit-flex:1;flex:1;background:none;border:0;border-bottom:2px solid transparent;min-height:44px;font:500 12px/16px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+  nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  section[hidden]{display:none}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:16px;margin-bottom:16px}
+  .now{font:600 20px/1.2 var(--font-display);text-transform:uppercase;letter-spacing:.02em;margin:4px 0 2px;word-break:break-word}
+  .muted{color:var(--text-muted);font-size:14px}
+  .big{width:100%;min-height:96px;font-size:24px;letter-spacing:.16em;margin:4px 0 12px}
+  .grid4{display:-webkit-flex;display:flex;margin:0 -4px}
+  .grid4 .btn{-webkit-flex:1;flex:1;margin:0 4px;padding:0 4px;min-height:56px}
+  .stepper{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin:8px 0 0}
+  .stepper .btn{width:56px;min-height:56px;font-size:22px;padding:0}
+  .stepper .val{-webkit-flex:1;flex:1;text-align:center;font:500 28px/1 var(--font-mono)}
+  .row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+  .row .mono{color:var(--text-muted);font-size:14px}
+  .sections .btn{display:-webkit-flex;display:flex;width:100%;-webkit-justify-content:flex-start;justify-content:flex-start;text-align:left;margin-top:8px;text-transform:none;letter-spacing:0;font:500 16px/1.3 var(--font-sans);padding:10px 12px}
+  .sections .btn span{color:var(--text-faint);margin-right:10px;font-family:var(--font-mono)}
+  .sections .btn.on{border-color:var(--accent)}
+  .toggles{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+  .toggles .btn{-webkit-flex:1 1 40%;flex:1 1 40%;margin:4px}
+  .actions{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:8px -4px 0}
+  .actions > *{margin:4px}
+  .actions .grow{-webkit-flex:1;flex:1}
+  label.label{display:block;margin:12px 0 6px}
+  .help{font-size:14px;color:var(--text-muted);margin:8px 0 0}
+  .help code,.kv code{font-family:var(--font-mono);font-size:13px;color:var(--text)}
+  .kv{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-top:1px solid var(--border);padding:8px 0}
+  .kv:first-of-type{border-top:0}
+  .kv .k{width:96px;-webkit-flex:none;flex:none;color:var(--text-muted);font-size:14px}
+  .kv code{-webkit-flex:1;flex:1;word-break:break-all}
+  .kv .btn{min-height:36px;padding:0 10px;margin-left:8px}
+  .file{position:relative;overflow:hidden}
+  .file input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0}
+  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));-webkit-transform:translateX(-50%);transform:translateX(-50%);background:var(--surface-hover);border:1px solid var(--border-strong);border-radius:4px;padding:10px 16px;font:500 13px/18px var(--font-display);letter-spacing:.1em;text-transform:uppercase;-webkit-transition:opacity .25s;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:10}
+  #toast.hide{opacity:0}
+  .join{display:-webkit-flex;display:flex}
+  .join input{-webkit-flex:1;flex:1;font:500 22px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+  .join .btn{margin-left:8px}
+  .warn{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <img src="assets/logos/prompter-mark-on-dark.svg" alt="">
+    <h1>Prompter remote</h1>
+    <span class="chip"><span class="dot" id="dot"></span><span id="conn">Starting</span></span>
+  </div>
+  <nav>
+    <button type="button" data-tab="run" class="on">Run</button>
+    <button type="button" data-tab="script">Script</button>
+    <button type="button" data-tab="display">Display</button>
+    <button type="button" data-tab="setup">Setup</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-run">
+    <div class="card">
+      <div class="label">On the iPad</div>
+      <div class="now" id="nowTitle">No script yet</div>
+      <div class="muted" id="nowInfo">Open the Script tab to send one.</div>
+    </div>
+    <button class="btn primary big" id="play" type="button">Play</button>
+    <div class="grid4">
+      <button class="btn" type="button" data-cmd="top">Top</button>
+      <button class="btn" type="button" data-cmd="back">&laquo; Back</button>
+      <button class="btn" type="button" data-cmd="forward">Fwd &raquo;</button>
+      <button class="btn" type="button" data-cmd="next">Next &rsaquo;</button>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="row"><span class="label">Speed</span><span class="mono" id="speedHint"></span></div>
+      <div class="stepper">
+        <button class="btn" type="button" data-cmd="slower" aria-label="Slower">&minus;</button>
+        <span class="val" id="speedVal">3</span>
+        <button class="btn" type="button" data-cmd="faster" aria-label="Faster">+</button>
+      </div>
+      <input type="range" id="speed" min="0.5" max="15" step="0.5" value="3" aria-label="Speed">
+      <div class="row" style="margin-top:8px"><span class="label">Position</span><span class="mono" id="posVal">0%</span></div>
+      <input type="range" id="pos" min="0" max="100" step="0.1" value="0" aria-label="Position">
+    </div>
+    <div class="card" id="secCard" hidden>
+      <div class="label">Sections</div>
+      <div class="sections" id="sections"></div>
+    </div>
+  </section>
+
+  <section id="tab-script" hidden>
+    <div class="card">
+      <label class="label" for="title">Title</label>
+      <input type="text" id="title" placeholder="Opening announcement" autocomplete="off">
+      <label class="label" for="text">Script</label>
+      <textarea id="text" placeholder="Paste or type the script here." spellcheck="true"></textarea>
+      <p class="help" id="count"></p>
+      <div class="actions">
+        <button class="btn primary grow" id="send" type="button">Send to iPad</button>
+        <span class="btn file">Open text file<input type="file" id="file" accept=".txt,.text,.md,text/plain"></span>
+        <button class="btn" id="clear" type="button">Clear</button>
+      </div>
+      <p class="help">A line that starts with <code>#</code> becomes a section you can jump to. A line that is only <code>[in brackets]</code> shows as a small blue cue note, like <code>[PAUSE]</code>. Blank lines split paragraphs.</p>
+    </div>
+  </section>
+
+  <section id="tab-display" hidden>
+    <div class="card">
+      <div class="row"><span class="label">Text size</span><span class="mono" id="fontVal"></span></div>
+      <div class="stepper">
+        <button class="btn" type="button" data-cmd="smaller" aria-label="Smaller text">A&minus;</button>
+        <input type="range" id="font" min="24" max="180" step="2" aria-label="Text size" style="margin:0 12px">
+        <button class="btn" type="button" data-cmd="bigger" aria-label="Bigger text">A+</button>
+      </div>
+      <div class="row"><span class="label">Line spacing</span><span class="mono" id="spacingVal"></span></div>
+      <input type="range" id="spacing" min="1" max="2.2" step="0.05" aria-label="Line spacing">
+      <div class="row"><span class="label">Side margins</span><span class="mono" id="marginVal"></span></div>
+      <input type="range" id="margin" min="0" max="30" step="1" aria-label="Side margins">
+      <div class="row"><span class="label">Reading line from top</span><span class="mono" id="lineVal"></span></div>
+      <input type="range" id="line" min="10" max="70" step="1" aria-label="Reading line">
+    </div>
+    <div class="card">
+      <div class="label">Mirror and layout</div>
+      <div class="toggles">
+        <button class="btn" type="button" id="tMirror">Mirror</button>
+        <button class="btn" type="button" id="tFlip">Upside down</button>
+        <button class="btn" type="button" id="tCenter">Center text</button>
+        <button class="btn" type="button" id="tYellow">Yellow text</button>
+        <button class="btn" type="button" id="tBand">Reading band</button>
+        <button class="btn" type="button" id="tCount">Countdown off</button>
+      </div>
+      <p class="help">Mirror flips left to right for a beam-splitter glass. Upside down is for a monitor mounted face up under the glass.</p>
+      <div class="actions"><button class="btn" type="button" data-cmd="reset">Reset display</button></div>
+    </div>
+  </section>
+
+  <section id="tab-setup" hidden>
+    <div class="card">
+      <div class="label">Room code</div>
+      <p class="help" style="margin-top:4px">The iPad shows this code. Scanning its QR code fills it in for you.</p>
+      <div class="join" style="margin-top:8px">
+        <input type="text" id="codeIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-label="Room code">
+        <button class="btn primary" id="join" type="button">Join</button>
+      </div>
+      <div class="actions"><button class="btn" type="button" data-cmd="pair">Show code on iPad</button><button class="btn" type="button" data-cmd="unpair">Hide it</button></div>
+    </div>
+    <div class="card">
+      <label class="label" for="broker" style="margin-top:0">Relay</label>
+      <select id="broker"></select>
+      <div id="customWrap" hidden>
+        <label class="label" for="customUrl">Relay address</label>
+        <input type="text" id="customUrl" placeholder="wss://your-relay.example.com:8884/mqtt" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="actions"><button class="btn" type="button" id="useBroker">Use this relay</button></div>
+      <p class="help">The iPad and the phone must use the same relay. Changing it here moves this phone; the iPad picks it up when you scan its code again.</p>
+    </div>
+    <div class="card">
+      <div class="label">Companion and Stream Deck</div>
+      <p class="help">Add a Generic MQTT connection in Companion with these details, then make buttons that publish the commands below to the command topic.</p>
+      <div style="margin-top:8px">
+        <div class="kv"><span class="k">Host</span><code id="cHost"></code><button class="btn" type="button" data-copy="cHost">Copy</button></div>
+        <div class="kv"><span class="k">Port</span><code id="cPort"></code></div>
+        <div class="kv"><span class="k">Command topic</span><code id="cCmd"></code><button class="btn" type="button" data-copy="cCmd">Copy</button></div>
+        <div class="kv"><span class="k">Status topic</span><code id="cStatus"></code><button class="btn" type="button" data-copy="cStatus">Copy</button></div>
+      </div>
+      <p class="help">Commands: <code>play</code> <code>pause</code> <code>toggle</code> <code>top</code> <code>faster</code> <code>slower</code> <code>speed 4</code> <code>forward</code> <code>back</code> <code>next</code> <code>prev</code> <code>section 2</code> <code>jump 50</code> <code>bigger</code> <code>smaller</code> <code>mirror</code> <code>flip</code>. The status topic sends JSON such as <code>playing</code>, <code>speed</code> and <code>pos</code> for button feedback.</p>
+    </div>
+  </section>
+</main>
+<div id="toast" class="hide"></div>
+
+<script src="js/mqtt-lite.js"></script>
+<script src="js/link.js"></script>
+<script src="js/remote.js"></script>
+</body>
+</html>
